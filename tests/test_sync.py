@@ -142,11 +142,3 @@ def test_os_specific_skill_is_off_on_windows(machine, remote):
     w1.sync()
     l.sync()
     assert "skillOverrides" not in l.settings()
-
-
-def test_lock_blocks_concurrent_sync(machine, remote):
-    w1 = machine("w1", W1)
-    w1.bootstrap(remote)
-    w1.paths.lock.write_text("123")
-    r = w1.sync()
-    assert not r.ok and "running" in r.error

@@ -42,7 +42,9 @@ local-only plugin 樣式（初值）：`*-lsp@*`、`herdr-claude-restart@*`、`c
    - 新增 → `claude plugin install` / `marketplace add`；移除 → `uninstall` / `marketplace remove`；值變 false → `disable`
    - 偏好 key → 寫回 settings.json
 5. `git push`；失敗 → status 警告，下次再推
-- 互斥：`~/.claude/.cc-sync.lock`，拿不到就略過本次
+- 互斥：`~/.claude/.cc-sync/lock`（同機多個 session 共用）。拿不到 → 等持鎖者結束（最多 120 秒）：
+  它若是一次在本次開始後完成的 sync，沿用其結果（`shared_run`，`/sync` 摘要標 by another session）；
+  否則（bootstrap／remote、結果過舊）自己再跑一次；等到逾時才回報 busy
 - 全程 `GIT_TERMINAL_PROMPT=0`，不卡互動認證
 
 ## 觸發點（cc-sync mod）

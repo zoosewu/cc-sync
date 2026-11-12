@@ -17,6 +17,8 @@ export type SyncResult = {
   warnings: string[]
   error: string | null
   remote?: string | null
+  /** 同機另一個 session 剛做完的同步，本次等它結束後沿用 */
+  shared_run?: boolean
   at: number
 }
 
@@ -93,7 +95,7 @@ export const statusLine = (r: SyncResult): string | undefined =>
 /** /sync 的輸出：完整摘要。 */
 export const summary = (r: SyncResult): string =>
   [
-    `${r.action}: ${r.ok ? 'ok' : `failed — ${r.error}`} (${hhmm(r.at)})`,
+    `${r.action}: ${r.ok ? 'ok' : `failed — ${r.error}`} (${hhmm(r.at)}${r.shared_run ? ', by another session' : ''})`,
     r.committed && 'committed local changes',
     r.pushed && 'pushed',
     ...countChanges(r.changes).map(c => `pulled ${c}`),

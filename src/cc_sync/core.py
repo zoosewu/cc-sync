@@ -12,6 +12,10 @@ from .gitops import Git, GitError
 from .paths import GITATTRIBUTES, GITIGNORE, Paths
 
 STALE_LOCK_SECONDS = 300
+# 同機另一個 session 正在同步時，等它結束並沿用其結果的上限
+BUSY_WAIT_SECONDS = 120
+BUSY_POLL_SECONDS = 0.5
+BUSY = "another cc-sync is running"
 NOT_BOOTSTRAPPED = "not bootstrapped: run `/sync init <url>` (or `cc-sync bootstrap <url>`)"
 
 
@@ -27,6 +31,8 @@ class Result:
     warnings: list[str] = field(default_factory=list)
     error: str | None = None
     remote: str | None = None
+    # 結果來自同機另一個 session 的同步（本次等它結束後沿用）
+    shared_run: bool = False
     at: float = field(default_factory=time.time)
 
     def to_dict(self) -> dict:
@@ -45,7 +51,7 @@ def locked(paths: Paths):
     try:
         fd = os.open(paths.lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
     except FileExistsError:
-        raise Busy("another cc-sync is running")
+        raise Busy(BUSY)
     try:
         os.write(fd, str(os.getpid()).encode())
         os.close(fd)
@@ -98,12 +104,38 @@ def _push(git: Git, result: Result) -> None:
 
 
 def _record(paths: Paths, result: Result) -> Result:
-    jsonio.write_if_changed(paths.state_dir / "last.json", result.to_dict())
+    result.at = time.time()  # 完成時間：等待中的其他 session 以此判斷結果是否夠新
+    jsonio.write_if_changed(paths.last, result.to_dict())
     return result
+
+
+def _await_other_sync(paths: Paths, since: float) -> Result | None:
+    """等持鎖者結束；它若是一次在 since 之後完成的 sync，回傳其結果供本次沿用。"""
+    deadline = time.time() + BUSY_WAIT_SECONDS
+    while paths.lock.exists() and time.time() < deadline:
+        time.sleep(BUSY_POLL_SECONDS)
+    last = jsonio.load(paths.last, None)
+    if not isinstance(last, dict) or last.get("action") != "sync" or last.get("at", 0) < since:
+        return None
+    known = Result.__dataclass_fields__.keys()
+    return Result(**{k: v for k, v in last.items() if k in known} | {"shared_run": True})
 
 
 def sync(paths: Paths, claude: apply.Claude, *, force: bool = False, pull: bool = True,
          push: bool = True, os_name: str | None = None) -> Result:
+    """同機多個 session 同時觸發時，晚到的等先到的做完並沿用其結果；
+    持鎖者不是 sync（bootstrap／remote）或結果太舊，就自己再跑一次。"""
+    since = time.time()
+    result = _sync_once(paths, claude, force=force, pull=pull, push=push, os_name=os_name)
+    if result.error != BUSY:
+        return result
+    if other := _await_other_sync(paths, since):
+        return other
+    return _sync_once(paths, claude, force=force, pull=pull, push=push, os_name=os_name)
+
+
+def _sync_once(paths: Paths, claude: apply.Claude, *, force: bool, pull: bool, push: bool,
+               os_name: str | None) -> Result:
     os_name = os_name or os_content.current_os()
     result = Result("sync")
     git = Git(paths.root)

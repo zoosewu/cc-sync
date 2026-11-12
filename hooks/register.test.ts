@@ -26,6 +26,7 @@ test('pure helpers', () => {
   expect(statusLine({ ...OK, held: ['x', 'y'] })).toBe('cc-sync ⚠ 2 removals held · /sync confirm')
   expect(statusLine(OK)).toBeUndefined()
   expect(summary(OK)).toMatch(/^sync: ok \(\d\d:\d\d\)/)
+  expect(summary({ ...OK, shared_run: true })).toMatch(/^sync: ok \(\d\d:\d\d, by another session\)/)
   expect(summary(OK)).toContain('pulled plugins +1 -1')
   expect(summary(OK)).toContain('restart Claude Code')
   expect(updateNotice(UPDATED)).toBe('updated cc-sync 0.1.0 → 0.1.1, cc-statusline 0.1.1 → 0.1.2 — restart Claude Code to apply')

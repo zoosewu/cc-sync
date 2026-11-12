@@ -62,6 +62,10 @@ class Paths:
         return self.state_dir / "state.json"
 
     @property
+    def last(self) -> Path:
+        return self.state_dir / "last.json"
+
+    @property
     def lock(self) -> Path:
         return self.state_dir / "lock"
 

@@ -1,0 +1,7 @@
+{
+  "name": "ui-design",
+  "version": "1.0.0",
+  "description": "UI guideline: redesign the whole screen, build on a shared design system, keep it plain",
+  "author": { "name": "zoosewu" },
+  "license": "MIT"
+}

@@ -1,17 +1,17 @@
 {
   "name": "cc-sync",
-  "description": "Plugins for syncing Claude Code across machines",
+  "description": "zoosewu's Claude Code plugins",
   "owner": { "name": "zoosewu" },
   "plugins": [
     {
-      "name": "cc-sync",
-      "source": "./",
-      "description": "Auto two-way sync of Claude Code user config across machines through a private git repo"
+      "name": "reversible-delete",
+      "source": "./plugins/reversible-delete",
+      "description": "Every deletion leaves a restore point: a trash for files, backup refs for git, and a hook that blocks deletions without one"
     },
     {
-      "name": "cc-statusline",
-      "source": "./plugins/cc-statusline",
-      "description": "Status band above the prompt: model, context, directory and branch, session time, effort, and 5h/7d usage"
+      "name": "ui-design",
+      "source": "./plugins/ui-design",
+      "description": "UI guideline: redesign the whole screen, build on a shared design system, keep it plain"
     }
   ]
 }

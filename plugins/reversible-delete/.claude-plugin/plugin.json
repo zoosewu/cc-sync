@@ -1,0 +1,7 @@
+{
+  "name": "reversible-delete",
+  "version": "1.0.0",
+  "description": "Every deletion leaves a restore point: a trash for files, backup refs for git, and a hook that blocks deletions without one",
+  "author": { "name": "zoosewu" },
+  "license": "MIT"
+}

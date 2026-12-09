@@ -1,0 +1,31 @@
+{
+  "description": "擋下沒有復原點的刪除；啟動時清掉超過保留期的回收區項目",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "pwsh",
+            "args": ["-NoProfile", "-File", "${CLAUDE_PLUGIN_ROOT}/hooks/guard-delete.ps1"],
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "matcher": "startup",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "pwsh",
+            "args": ["-NoProfile", "-File", "${CLAUDE_PLUGIN_ROOT}/skills/reversible-delete/trash.ps1", "-Purge", "-Auto"],
+            "timeout": 60
+          }
+        ]
+      }
+    ]
+  }
+}

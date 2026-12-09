@@ -7,8 +7,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "pwsh",
-            "args": ["-NoProfile", "-File", "${CLAUDE_PLUGIN_ROOT}/hooks/guard-delete.ps1"],
+            "command": "pwsh -NoProfile -File \"${CLAUDE_PLUGIN_ROOT}/hooks/guard-delete.ps1\"",
             "timeout": 10
           }
         ]
@@ -20,8 +19,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "pwsh",
-            "args": ["-NoProfile", "-File", "${CLAUDE_PLUGIN_ROOT}/skills/reversible-delete/trash.ps1", "-Purge", "-Auto"],
+            "command": "pwsh -NoProfile -File \"${CLAUDE_PLUGIN_ROOT}/skills/reversible-delete/trash.ps1\" -Purge -Auto",
             "timeout": 60
           }
         ]
